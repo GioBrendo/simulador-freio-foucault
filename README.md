@@ -21,6 +21,15 @@ Simulador eletromecânico interativo em 3D desenvolvido em **Three.js** (módulo
 
 ---
 
+## 🔧 Protótipo real da bancada (`prototipo.html`)
+
+Página separada que reproduz o protótipo físico: bobinas medidas de **11,34 mH / 2,7 Ω** e **11,76 mH / 2,4 Ω** (AWG 20,
+núcleo aberto de aço-Si), disco de aço e motor CC 12 V Ø75 × 108. A ficha de cada bobina usa as mesmas fórmulas das
+planilhas `Bobina_*_AWG20_Unificado.xlsx`; o motor vem do projeto `motor/aren`. Detalhes e origem de cada medida:
+[docs/prototipo-real.md](docs/prototipo-real.md).
+
+---
+
 ## 🚀 Como Executar
 
 Por utilizar módulos ES nativos e CDN para Three.js, o projeto não requer nenhuma etapa de compilação (zero-build). Basta servir a pasta por um servidor HTTP estático local:
@@ -29,7 +38,7 @@ Por utilizar módulos ES nativos e CDN para Three.js, o projeto não requer nenh
 ```bash
 python -m http.server 8000
 ```
-Em seguida, acesse no navegador: [http://localhost:8000](http://localhost:8000)
+Em seguida, acesse no navegador: [http://localhost:8000](http://localhost:8000) (protótipo real: [http://localhost:8000/prototipo.html](http://localhost:8000/prototipo.html))
 
 ### Usando Node.js / npx:
 ```bash

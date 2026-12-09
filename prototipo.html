@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo real — Freio de Foucault (bobinas 11,34 mH + 11,76 mH)</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1113; --panel:rgba(16,18,21,.9); --line:#262b31; --line2:#1d2126;
+  --txt:#e8e6df; --dim:#8e939a; --faint:#6a7076;
+  --amber:#e8a15c; --amber2:#ffb454; --cyan:#63c7d6; --red:#ff5c45; --green:#7fcf8a; --yellow:#e8d25c;
+  --mono:'IBM Plex Mono',monospace; --sans:'Space Grotesk',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:var(--sans)}
+#app{position:fixed;inset:0}
+#app canvas{display:block;cursor:grab}
+#title{position:fixed;left:24px;top:20px;z-index:5;pointer-events:none;max-width:360px}
+#title h1{font:700 24px/1 var(--sans);letter-spacing:-.01em}
+#title .tag{font:600 10px var(--mono);letter-spacing:.22em;color:var(--amber);margin:8px 0 10px}
+#title ul{list-style:none;font:400 9.5px/1.85 var(--mono);color:#b9bec4}
+#title ul b{color:var(--amber2);font-weight:500}
+#title a{pointer-events:auto;color:var(--cyan);font:500 9.5px var(--mono);text-decoration:none}
+#pend{margin-top:10px;font:400 9px/1.6 var(--mono);color:var(--yellow);border-left:2px solid var(--yellow);padding-left:8px}
+#hint{position:fixed;left:24px;bottom:16px;z-index:5;font:400 9.5px/1.8 var(--mono);color:var(--faint);pointer-events:none}
+#hint b{color:#a9aeb4;font-weight:500}
+#tip{position:fixed;z-index:9;pointer-events:none;display:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 10px;max-width:300px}
+#tip .n{font:600 10px var(--mono);letter-spacing:.08em;color:var(--amber2)}
+#tip .s{font:400 9px/1.55 var(--mono);color:var(--dim);margin-top:3px}
+#panel{position:fixed;right:14px;top:14px;bottom:14px;width:384px;z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  backdrop-filter:blur(8px);display:flex;flex-direction:column;overflow:hidden}
+.p-head{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.p-head .dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.p-head .dot.on{background:var(--amber2);box-shadow:0 0 10px var(--amber2)}
+.p-head .st{font:600 10.5px var(--mono);letter-spacing:.12em;flex:1}
+.p-head .hx{font:400 9.5px var(--mono);color:var(--dim)} .p-head .hx b{color:#efede6;font-weight:600}
+#pBody{overflow-y:auto;padding:4px 14px 14px;scrollbar-width:thin;scrollbar-color:#30363d transparent}
+.sec{padding:12px 0;border-bottom:1px solid var(--line2)}
+.sec:last-child{border-bottom:none}
+.sec h3{font:600 9px var(--sans);letter-spacing:.2em;color:#7d8388;margin-bottom:9px;display:flex;justify-content:space-between}
+.sec h3 i{font-style:normal;color:var(--yellow);letter-spacing:.05em;font:400 8.5px var(--mono)}
+[hidden]{display:none!important}
+.crow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;margin:7px 0}
+.crow label{font:400 9.5px var(--mono);color:#a9aeb4}
+.crow output{font:500 11px var(--mono);color:var(--amber2);min-width:64px;text-align:right}
+.crow input[type=range]{grid-column:1/3;width:100%;accent-color:var(--amber)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.fld{display:flex;flex-direction:column;gap:3px}
+.fld span{font:400 8.5px var(--mono);color:var(--dim)} .fld span.p::after{content:' •';color:var(--yellow)}
+select,input[type=number]{font:400 10px var(--mono);color:var(--txt);background:#181b1f;border:1px solid var(--line);border-radius:5px;padding:4px 6px;width:100%}
+.btn{width:100%;padding:9px 0;margin-top:6px;background:rgba(232,161,92,.08);border:1px solid rgba(232,161,92,.45);color:var(--amber2);
+  font:600 10.5px var(--sans);letter-spacing:.16em;border-radius:6px;cursor:pointer;user-select:none}
+.btn.on{background:var(--amber);color:#14110c;box-shadow:0 0 18px rgba(255,180,84,.35)}
+.btn.sm{padding:6px 0;font-size:9px;letter-spacing:.1em}
+.row{display:flex;gap:6px}
+.tbl{width:100%;border-collapse:collapse;font:400 9.3px/1.55 var(--mono)}
+.tbl td{padding:1px 0;color:#a9aeb4;vertical-align:top}
+.tbl td:last-child{text-align:right;color:#efede6;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl tr.h td{color:var(--amber);padding-top:6px;font-weight:600;letter-spacing:.08em;font-size:8.5px}
+.warn{margin-top:8px;font:400 9px/1.55 var(--mono);padding:6px 8px;border-radius:5px;border-left:3px solid var(--faint);background:#15181b;color:#b9bec4}
+.warn.l0{border-color:var(--green)} .warn.l1{border-color:var(--green)} .warn.l2{border-color:var(--yellow)} .warn.l3{border-color:var(--amber)} .warn.l4{border-color:var(--red);color:#ffd2cb}
+.lv0,.lv1{color:var(--green)!important} .lv2{color:var(--yellow)!important} .lv3{color:var(--amber2)!important} .lv4{color:var(--red)!important}
+canvas.chart{width:100%;height:150px;display:block;background:#0c0e10;border:1px solid var(--line2);border-radius:6px;margin-top:6px}
+.leg{display:flex;gap:12px;flex-wrap:wrap;margin-top:5px;font:400 8.5px var(--mono);color:var(--dim)} .leg b{font-weight:600}
+.mi{font:400 8.5px/1.6 var(--mono);color:var(--faint);margin-top:6px}
+.tg{display:flex;justify-content:space-between;align-items:center;margin:6px 0;font:400 9.5px var(--mono);color:#a9aeb4;cursor:pointer}
+#err{display:none;position:fixed;inset:0;place-items:center;font:400 12px var(--mono);color:var(--dim)}
+@media (max-width:760px){ #panel{left:8px;right:8px;top:auto;height:58vh;width:auto} #title{max-width:70vw} #title ul,#hint{display:none} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="title">
+  <h1>Protótipo real<br>freio de Foucault</h1>
+  <div class="tag">BANCADA · 2 BOBINAS AWG 20 · NÚCLEO ABERTO</div>
+  <ul id="specs"></ul>
+  <div id="pend"></div>
+  <div style="margin-top:8px"><a href="./index.html">← simulador do projeto idealizado (núcleo em C)</a></div>
+  <div style="margin-top:4px"><a href="./motor/aren/projeto/dist/index.html">→ para o motor (CC 12 V · simulação, desenhos e esquemas)</a></div>
+</div>
+<div id="hint"><b>arraste</b> girar · <b>scroll</b> zoom · <b>espaço</b> pulso nas bobinas · passe o mouse sobre as peças</div>
+<div id="tip"><div class="n"></div><div class="s"></div></div>
+
+<aside id="panel">
+  <div class="p-head"><i class="dot" id="stDot"></i><span class="st" id="stTxt">BOBINAS DESLIGADAS</span>
+    <span class="hx"><b id="hRpm">0</b> rpm · <b id="hB">0</b> mT</span></div>
+  <div id="pBody">
+
+    <section class="sec">
+      <h3>FONTE DAS BOBINAS</h3>
+      <button class="btn" id="btnOn" type="button" aria-pressed="false">ENERGIZAR BOBINAS</button>
+      <div class="g2" style="margin-top:9px">
+        <label class="fld"><span>fonte</span><select id="selFonte">
+          <option value="V">CC · tensão</option><option value="I">CC · corrente regulada</option><option value="CA">CA · senoidal</option></select></label>
+        <label class="fld"><span>ligação</span><select id="selLig">
+          <option value="serie">A + B em série</option><option value="paralelo">A ∥ B (paralelo)</option>
+          <option value="A">só bobina A</option><option value="B">só bobina B</option></select></label>
+      </div>
+      <div class="crow" id="rowV"><label>tensão CC</label><output id="oV"></output><input id="inV" type="range" min="0" max="30" step="0.1"></div>
+      <div class="crow" id="rowI"><label>corrente CC (ref.)</label><output id="oI"></output><input id="inI" type="range" min="0" max="6" step="0.01"></div>
+      <div class="crow" id="rowVca"><label>tensão CA (ef.)</label><output id="oVca"></output><input id="inVca" type="range" min="0" max="30" step="0.1"></div>
+      <div class="crow" id="rowF"><label>frequência</label><output id="oF"></output><input id="inF" type="range" min="5" max="400" step="1"></div>
+      <div class="g2">
+        <label class="fld"><span>bobina A (lado traseiro)</span><select id="selA"></select></label>
+        <label class="fld"><span>bobina B (lado do motor)</span><select id="selB"></select></label>
+        <label class="fld"><span>L série montada (mH, opcional)</span><input id="inLs" type="number" min="0" step="0.1" placeholder="não medida"></label>
+        <label class="fld"><span>complacência I-fonte (V)</span><input id="inVmax" type="number" min="1" max="60" step="1"></label>
+      </div>
+      <div class="warn" id="warnSrc"></div>
+    </section>
+
+    <section class="sec">
+      <h3>LEITURAS AO VIVO</h3>
+      <table class="tbl" id="tLive"></table>
+    </section>
+
+    <section class="sec">
+      <h3>OSCILOSCÓPIO <span><button class="btn sm" id="btnScope" type="button" style="width:auto;padding:3px 8px;margin:0">ELÉTRICO 60 ms</button></span></h3>
+      <canvas class="chart" id="scope"></canvas>
+      <div class="leg" id="legScope"></div>
+    </section>
+
+    <section class="sec">
+      <h3>CURVA T × ω <i>ponto de operação</i></h3>
+      <canvas class="chart" id="curve"></canvas>
+      <div class="leg"><span><b style="color:var(--amber2)">━</b> Foucault + histerese</span><span><b style="color:var(--cyan)">━</b> motor (V atual)</span><span><b style="color:#fff">●</b> agora</span></div>
+    </section>
+
+    <section class="sec">
+      <h3>MOTOR DE ACIONAMENTO <i>CC ímã perm. 12 V · motor/aren</i></h3>
+      <label class="tg"><span>motor ligado</span><input id="tMotor" type="checkbox" checked></label>
+      <div class="crow"><label>tensão no motor</label><output id="oVm"></output><input id="inVm" type="range" min="0" max="15" step="0.1"></div>
+      <div class="g2">
+        <label class="fld"><span>V nominal (V)</span><input id="mVn" type="number" step="0.5"></label>
+        <label class="fld"><span>k = Ke = Kt (V·s/rad)</span><input id="mK" type="number" step="0.0001"></label>
+        <label class="fld"><span>Ra armadura (Ω)</span><input id="mRa" type="number" step="0.01"></label>
+        <label class="fld"><span>Rs fonte + cabos (Ω)</span><input id="mRs" type="number" step="0.01"></label>
+        <label class="fld"><span>J rotor (kg·m²)</span><input id="mJ" type="number" step="0.00001"></label>
+        <label class="fld"><span>atrito Coulomb T_c (N·m)</span><input id="mTc" type="number" step="0.001"></label>
+        <label class="fld"><span>atrito viscoso b (N·m·s)</span><input id="mB" type="number" step="0.00001"></label>
+      </div>
+      <div class="mi" id="motorInfo"></div>
+    </section>
+
+    <section class="sec">
+      <h3>AQUECIMENTO</h3>
+      <div class="crow"><label>temperatura ambiente</label><output id="oTa"></output><input id="inTa" type="range" min="0" max="50" step="0.5"></div>
+      <div class="g2">
+        <label class="fld"><span>acelerar o térmico</span><select id="selWarp"><option value="1">tempo real ×1</option><option value="10">×10</option><option value="60">×60 (1 s = 1 min)</option><option value="600">×600 (1 s = 10 min)</option></select></label>
+        <label class="fld"><span>R_th bobina (°C/W)</span><input id="inRth" type="number" min="1" max="20" step="0.1"></label>
+      </div>
+      <div class="row"><button class="btn sm" id="btnCool" type="button">ESFRIAR TUDO (T = T_amb)</button></div>
+      <div class="mi">Térmico com 1 nó por bobina: C = cobre + núcleo de aço-Si; regime ΔT = P·R_th. O elétrico e a mecânica correm sempre em tempo real.</div>
+    </section>
+
+    <section class="sec">
+      <h3>GEOMETRIA</h3>
+      <div class="g2" id="geo"></div>
+      <button class="btn sm" id="btnGeo" type="button">APLICAR GEOMETRIA</button>
+      <div class="mi" id="geoInfo"></div>
+    </section>
+
+    <section class="sec">
+      <h3>FICHA DA BOBINA <span><select id="selFicha" style="width:auto"><option value="A">bobina A</option><option value="B">bobina B</option></select></span></h3>
+      <table class="tbl" id="tFicha"></table>
+      <div class="mi">Mesmas fórmulas de Bobina_*_AWG20_Unificado.xlsx (Resumo_e_Calculos). N é estimado por R_med/(r(T_med)·P_méd).</div>
+    </section>
+
+    <section class="sec">
+      <h3>CIRCUITO MAGNÉTICO DO PAR</h3>
+      <table class="tbl" id="tMag"></table>
+    </section>
+
+    <section class="sec">
+      <h3>VISUAL</h3>
+      <label class="tg"><span>linhas de campo (fluxo, dispersão, polos N/S)</span><input id="tField" type="checkbox" checked></label>
+      <label class="tg"><span>correntes de Foucault no disco</span><input id="tEddy" type="checkbox" checked></label>
+      <label class="tg"><span>brilho (bloom)</span><input id="tBloom" type="checkbox" checked></label>
+      <label class="tg"><span>sombras</span><input id="tShadow" type="checkbox" checked></label>
+    </section>
+  </div>
+</aside>
+<div id="err"><div>Não foi possível iniciar o WebGL.</div></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module" src="./js/proto/app.js"></script>
+</body>
+</html>
