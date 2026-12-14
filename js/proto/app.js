@@ -76,6 +76,17 @@ addEventListener('keydown', e => { if (e.code === 'Space' && !typing(e.target)){
 addEventListener('keyup', e => { if (e.code === 'Space'){ hold = false; syncOn(); } });
 addEventListener('blur', () => { hold = false; syncOn(); });
 
+// Esconder/mostrar o painel (botão no cabeçalho ou tecla H); o cabeçalho com rpm e B continua visível.
+function setPanelMin(min){
+  $('panel').classList.toggle('min', min);
+  $('btnTog').setAttribute('aria-expanded', String(!min));
+  $('btnTog').title = (min ? 'Mostrar' : 'Esconder') + ' painel (H)';
+  try { localStorage.setItem('protoPanelMin', min ? '1' : '0'); } catch {}
+}
+$('btnTog').addEventListener('click', () => setPanelMin(!$('panel').classList.contains('min')));
+addEventListener('keydown', e => { if (e.code === 'KeyH' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target)) setPanelMin(!$('panel').classList.contains('min')); });
+try { if (localStorage.getItem('protoPanelMin') === '1') setPanelMin(true); } catch {}
+
 function bindRange(id, out, get, set, fmt){
   const el = $(id), o = $(out), upd = () => { o.textContent = fmt(get()); };
   el.value = get(); upd(); el.addEventListener('input', () => { set(+el.value); upd(); });

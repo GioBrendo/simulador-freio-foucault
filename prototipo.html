@@ -38,6 +38,13 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font
 .p-head .dot.on{background:var(--amber2);box-shadow:0 0 10px var(--amber2)}
 .p-head .st{font:600 10.5px var(--mono);letter-spacing:.12em;flex:1}
 .p-head .hx{font:400 9.5px var(--mono);color:var(--dim)} .p-head .hx b{color:#efede6;font-weight:600}
+.p-tog{flex:none;width:24px;height:24px;display:grid;place-items:center;background:none;border:1px solid var(--line);border-radius:5px;
+  color:var(--dim);font:500 12px var(--mono);cursor:pointer;transition:transform .2s,color .2s}
+.p-tog:hover{color:var(--amber2);border-color:rgba(232,161,92,.45)}
+#panel.min{bottom:auto;height:auto}
+#panel.min #pBody{display:none}
+#panel.min .p-head{border-bottom:none}
+#panel.min .p-tog{transform:rotate(180deg)}
 #pBody{overflow-y:auto;padding:4px 14px 14px;scrollbar-width:thin;scrollbar-color:#30363d transparent}
 .sec{padding:12px 0;border-bottom:1px solid var(--line2)}
 .sec:last-child{border-bottom:none}
@@ -87,7 +94,8 @@ canvas.chart{width:100%;height:150px;display:block;background:#0c0e10;border:1px
 
 <aside id="panel">
   <div class="p-head"><i class="dot" id="stDot"></i><span class="st" id="stTxt">BOBINAS DESLIGADAS</span>
-    <span class="hx"><b id="hRpm">0</b> rpm · <b id="hB">0</b> mT</span></div>
+    <span class="hx"><b id="hRpm">0</b> rpm · <b id="hB">0</b> mT</span>
+    <button class="p-tog" id="btnTog" type="button" aria-expanded="true" aria-controls="pBody" title="Esconder painel (H)">▴</button></div>
   <div id="pBody">
 
     <section class="sec">
